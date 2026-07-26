@@ -1,7 +1,7 @@
-// src/proxy/errors.ts — classifySwitch: maps upstream status + body text into a
-// rotation decision. Pure function, no IO. Adapted from the upstream rotation
-// patterns in the RotatingGateway project (the classifySwitch routine) and the
-// failover-loop integration notes in the VyceAI batch spec.
+﻿// src/proxy/errors.ts вЂ” classifySwitch: maps upstream status + body text into a
+// rotation decision. Pure function, no IO. Adapted from
+// the shared rotating-gateway engine lines 237-276 (classifySwitch)
+// and the failover-loop integration notes in the VyceAI batch spec.
 
 import { DEFAULT_CONFIG, SWITCH_STATUSES, QUOTA_REASON_MARKERS, type VyceProxyConfig } from "../config.ts";
 
@@ -35,16 +35,16 @@ function parseRetryAfterSeconds(headers?: Headers): number | null {
  * Decide whether to rotate to the next rotation key and what cooldown to apply.
  *
  * Rules (see spec FILE 1):
- *  - 200                       → no switch, success.
- *  - 429                       → switch; cooldown = Retry-After (max 60s) else default.
- *  - 401 / 403                 → switch; cooldown = weeklyCooldownMs (7d).
- *  - 400 / 404 / 422           → fatal (return to client, no rotation).
- *  - 5xx (>=500)               → switch; cooldown 15s, EXCEPT 503 with "model_disabled"
- *                                 in body → fatal (don't burn the key on a model problem).
- *  - body markers (QUOTA_REASON_MARKERS) when status ∈ SWITCH_STATUSES → switch;
+ *  - 200                       в†’ no switch, success.
+ *  - 429                       в†’ switch; cooldown = Retry-After (max 60s) else default.
+ *  - 401 / 403                 в†’ switch; cooldown = weeklyCooldownMs (7d).
+ *  - 400 / 404 / 422           в†’ fatal (return to client, no rotation).
+ *  - 5xx (>=500)               в†’ switch; cooldown 15s, EXCEPT 503 with "model_disabled"
+ *                                 in body в†’ fatal (don't burn the key on a model problem).
+ *  - body markers (QUOTA_REASON_MARKERS) when status в€€ SWITCH_STATUSES в†’ switch;
  *                                 weekly cooldown for auth-keywords, default otherwise.
  *                                 Body cooldown wins if it's longer than the status cooldown.
- *  - anything else unclassified → conservative switch with default cooldown.
+ *  - anything else unclassified в†’ conservative switch with default cooldown.
  */
 export function classifySwitch(
   status: number,
@@ -82,7 +82,7 @@ export function classifySwitch(
     return { shouldSwitch: false, cooldownMs: 0, reason: `fatal_${status}`, fatal: true };
   }
 
-  // 5. Server errors: short cooldown and rotate — unless it's the special
+  // 5. Server errors: short cooldown and rotate вЂ” unless it's the special
   //    503 + "model_disabled" case, where the model is the problem, not the key.
   if (status >= 500) {
     if (status === 503 && text.includes(MODEL_DISABLED_MARKER)) {

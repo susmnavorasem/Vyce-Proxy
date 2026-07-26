@@ -1,5 +1,5 @@
-// src/proxy/rotation.ts — Pure rotation primitives, adapted from the rotation
-// routine in the RotatingGateway project.
+﻿// src/proxy/rotation.ts вЂ” Pure rotation primitives, adapted from RotatingGateway
+// (the shared rotating-gateway engine lines 150-177).
 // Adapted to use VyceKey.enabled + RotationState.isCooling instead of upstream-disabled flags.
 
 import type { VyceKey } from "../config.ts";

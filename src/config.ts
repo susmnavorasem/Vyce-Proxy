@@ -43,6 +43,7 @@ export const UPSTREAM_MODELS = [
   "deepseek-v4-flash",
   "glm-5.2",
   "gemini-3.1-flash-lite",
+  "gemini-3.6-flash",
   "gpt-5.6-sol",         // currently upstream-disabled
   "nemotron-ultra-550b",
   "nemotron-vision",

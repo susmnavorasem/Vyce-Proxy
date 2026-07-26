@@ -1,11 +1,11 @@
-// src/proxy/failover.ts — forwardWithFailover: the core rotation+failover loop.
-// Adapted from the upstream forwardWithFailoverUnlocked routine in the
-// RotatingGateway project, ported to typed TS and our RotationState/keys API.
+﻿// src/proxy/failover.ts вЂ” forwardWithFailover: the core rotation+failover loop.
+// Adapted from the shared rotating-gateway engine lines 395-460
+// (forwardWithFailoverUnlocked), ported to typed TS and our RotationState/keys API.
 //
 // Contract:
 //  - Iterate up to config.rotation.maxFailoverAttempts OR until all keys are
 //    exhausted (cooling/disabled), whichever comes first.
-//  - Never spill to the client on the first soft error — keep rotating.
+//  - Never spill to the client on the first soft error вЂ” keep rotating.
 //  - Fatal errors (4xx non-quota, model_disabled) ARE returned to the client
 //    immediately without consuming another key.
 //  - Streaming responses pipe through to the client untouched.
@@ -101,7 +101,7 @@ export async function forwardWithFailover(
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const picked = pickNextEnabled(state, keys());
     if (!picked) {
-      // No key available — the loop is exhausted; let the post-loop 503 handle it.
+      // No key available вЂ” the loop is exhausted; let the post-loop 503 handle it.
       log({
         at: Date.now(),
         kind: "info",
@@ -234,7 +234,7 @@ export async function forwardWithFailover(
       body: bodyText,
     });
     moveToNextIndex(state, keys());
-    // Continue to next attempt — do NOT spill the soft error to the client yet.
+    // Continue to next attempt вЂ” do NOT spill the soft error to the client yet.
   }
 
   // All keys exhausted / loop ran out: return a 503 to the client.
@@ -323,7 +323,7 @@ function bodyIsStreamRequested(body?: string | Buffer | null): boolean {
       return parsed.stream === true;
     }
   } catch {
-    // Not valid JSON — default to non-streaming.
+    // Not valid JSON вЂ” default to non-streaming.
   }
   return false;
 }
