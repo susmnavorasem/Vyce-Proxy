@@ -1,0 +1,40 @@
+﻿{
+    "name":  "vyce-proxy",
+    "version":  "1.0.0",
+    "private":  true,
+    "description":  "VyceAI local proxy engine - OpenAI-compatible HTTP proxy with multi-key rotation and failover for the Vyce AI upstream.",
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=18.17"
+                },
+    "main":  "dist/electron/main.js",
+    "bin":  {
+                "vyce-proxy":  "dist/index.js"
+            },
+    "scripts":  {
+                    "build":  "node scripts/bundle-electron.mjs",
+                    "dev":  "tsx watch src/index.ts",
+                    "start":  "node dist/index.js",
+                    "test":  "vitest run",
+                    "test:watch":  "vitest",
+                    "typecheck":  "tsc -p tsconfig.json --noEmit",
+                    "gen:icon":  "node scripts/gen-icon.mjs",
+                    "electron:dev":  "npm run build \u0026\u0026 electron .",
+                    "electron:build":  "npm run build \u0026\u0026 electron-builder"
+                },
+    "license":  "CC-BY-NC-4.0",
+    "devDependencies":  {
+                            "@types/node":  "^22.10.0",
+                            "electron":  "^33.0.0",
+                            "electron-builder":  "^25.0.0",
+                            "esbuild":  "^0.28.1",
+                            "sharp":  "^0.35.3",
+                            "tsx":  "^4.19.2",
+                            "typescript":  "^5.7.0",
+                            "vitest":  "^2.1.8"
+                        },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "https://github.com/susmnavorasem/Vyce-Proxy"
+                   }
+}

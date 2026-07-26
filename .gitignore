@@ -1,0 +1,24 @@
+﻿# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Secrets — NEVER commit
+keys.json
+keys.local.json
+.env
+.env.local
+
+# Logs
+*.log
+proxy-stderr.log
+proxy-stdout.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

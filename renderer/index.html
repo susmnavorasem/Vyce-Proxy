@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:12004 http://localhost:12004; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VyceAI</title>
+  <style>
+    /* ============================================================
+       VyceAI renderer design system — single-file, dark mono, no kit.
+       Palette: art-virtuoso-approved #2A2A2A / #7AA2FF.
+       ============================================================ */
+
+    :root {
+      --bg-primary:   #2A2A2A;
+      --bg-secondary: #1F1F1F;
+      --bg-tertiary:  #161616;
+      --border:       #3A3A3A;
+      --text-primary: #E8E8E8;
+      --text-secondary: #9aa0a6;
+      --accent:       #7AA2FF;
+      --status-ok:    #5cb87a;
+      --status-active:#7AA2FF;
+      --status-idle:  #7a7a7a;
+      --status-error: #cc4444;
+      --status-muted: #9aa0a6;
+      --status-cooling: #f59e0b;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Courier New', monospace;
+
+      --radius: 6px;
+      --radius-sm: 4px;
+      --gap: 12px;
+      --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea, code {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    code {
+      font-family: var(--font-mono);
+      background: var(--bg-tertiary);
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ---- Header ---- */
+    .app-header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 12px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+      flex: 0 0 48px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .brand-logo-slot { display: inline-flex; }
+    .brand-name { font-size: 14px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px 3px 8px;
+      border-radius: 20px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .status-pill svg { display: block; }
+    .status-text { white-space: nowrap; }
+
+    .header-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .backend-banner {
+      margin-left: auto;
+      color: var(--status-error);
+      font-size: 12px;
+      padding: 3px 9px;
+      border: 1px solid var(--status-error);
+      border-radius: var(--radius-sm);
+      background: rgba(204, 68, 68, 0.08);
+      white-space: nowrap;
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease), opacity 180ms var(--ease);
+      user-select: none;
+      line-height: 1.2;
+    }
+    .btn:hover { background: var(--bg-tertiary); border-color: var(--accent); color: var(--accent); }
+    .btn:active { transform: translateY(0.5px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:disabled:hover { background: var(--bg-secondary); border-color: var(--border); color: var(--text-primary); }
+
+    .btn-icon {
+      padding: 6px;
+      width: 32px;
+      height: 32px;
+      justify-content: center;
+      background: transparent;
+    }
+    .btn-icon:hover { background: var(--bg-tertiary); border-color: var(--accent); }
+    .btn-tiny { padding: 3px; width: 22px; height: 22px; }
+
+    .btn-small { padding: 4px 9px; font-size: 12px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #14161c;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #93b4ff; color: #14161c; border-color: #93b4ff; }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-tertiary); }
+
+    .btn-danger {
+      border-color: var(--status-error);
+      color: var(--status-error);
+      background: transparent;
+    }
+    .btn-danger:hover { background: rgba(204, 68, 68, 0.12); border-color: var(--status-error); }
+
+    /* ---- Body / 3-panel layout ---- */
+    .app-body {
+      display: flex;
+      flex-direction: row;
+      height: calc(100vh - 48px);
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-primary);
+      border-right: 1px solid var(--border);
+    }
+    .panel:last-child { border-right: none; }
+    .panel-keys    { flex: 30 1 0; min-width: 280px; max-width: 50%; }
+    .panel-detail  { flex: 40 1 0; min-width: 360px; max-width: 55%; }
+    .panel-activity{ flex: 30 1 0; min-width: 320px; max-width: 50%; background: var(--bg-secondary); }
+
+    .panel-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+    .panel-activity .panel-head { background: var(--bg-tertiary); }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    select {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    select:hover { border-color: var(--accent); }
+
+    /* ---- Key list ---- */
+    .key-list, .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    .key-list li, .activity-list li {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .empty-row {
+      padding: 18px 12px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .key-card {
+      cursor: pointer;
+      padding: 9px 12px;
+      transition: background 150ms var(--ease);
+      border-left: 2px solid transparent;
+    }
+    .key-card:hover { background: var(--bg-secondary); }
+    .key-card.selected {
+      background: rgba(122, 162, 255, 0.07);
+      border-left-color: var(--accent);
+    }
+    .key-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .key-card-row.sub { margin-top: 5px; font-size: 11px; color: var(--text-secondary); }
+    .key-mask {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .key-mask code { background: var(--bg-tertiary); padding: 2px 6px; }
+    .key-id { font-family: var(--font-mono); color: var(--text-secondary); }
+    .key-card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .key-card-actions { display: inline-flex; align-items: center; gap: 4px; }
+
+    .current-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--status-active);
+    }
+    .current-mark.dim { color: var(--status-idle); }
+    .current-mark svg { display: block; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .chip-priority { color: var(--accent); border-color: rgba(122,162,255,0.35); }
+    .chip-error { color: var(--status-error); border-color: var(--status-error); background: rgba(204,68,68,0.08); }
+    .chip-model { color: var(--text-secondary); }
+    .chip-status { color: var(--text-primary); }
+    .chip-latency { color: var(--text-secondary); }
+    .chip-disabled { color: var(--status-error); border-color: var(--status-error); }
+
+    .cooldown-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      font-size: 11px;
+      border-radius: 10px;
+      color: var(--status-cooling);
+      border: 1px solid var(--status-cooling);
+      background: rgba(245, 158, 11, 0.08);
+      white-space: nowrap;
+    }
+
+    .enabled-toggle {
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .enabled-toggle.on:hover { border-color: var(--status-ok); background: rgba(92,184,122,0.08); }
+    .enabled-toggle.off:hover { border-color: var(--status-error); background: rgba(204,68,68,0.08); }
+
+    .enabled-toggle svg, .btn svg, .btn-icon svg, .act-icon svg, .key-mask svg, .key-reveal svg, .brand svg {
+      display: block;
+    }
+
+    /* ---- Detail panel ---- */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .detail-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .key-reveal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .key-reveal:hover { background: var(--bg-tertiary); border-color: var(--accent); }
+    .key-reveal code { background: transparent; border: none; padding: 0; }
+    .detail-head-meta { display: inline-flex; align-items: center; gap: 6px; }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .detail-row label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      width: 40px;
+      flex-shrink: 0;
+    }
+    .id-readonly { color: var(--text-primary); }
+
+    .detail-state {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .kv {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .kv label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      width: auto;
+    }
+    .kv code, .kv .chip, .kv .cooldown-badge { font-size: 12px; }
+
+    .detail-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field > span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    .field input[type="number"] {
+      width: 120px;
+      padding: 5px 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      transition: border-color 150ms var(--ease);
+    }
+    .field input[type="number"]:focus { outline: none; border-color: var(--accent); }
+    .field textarea {
+      width: 100%;
+      resize: vertical;
+      padding: 6px 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      transition: border-color 150ms var(--ease);
+    }
+    .field textarea:focus { outline: none; border-color: var(--accent); }
+    .field-check { flex-direction: row; align-items: center; gap: 8px; }
+    .field-check > span { text-transform: none; font-size: 12px; }
+    .field-check input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .detail-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* ---- Activity ---- */
+    .activity-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      flex-wrap: nowrap;
+    }
+    .activity-row:hover { background: var(--bg-tertiary); }
+    .act-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .activity-row time { color: var(--text-secondary); font-size: 11px; }
+    .act-icon { flex-shrink: 0; display: inline-flex; }
+    .act-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .activity-row.kind-error .act-msg { color: var(--status-error); }
+    .activity-row.kind-success .act-msg { color: var(--text-primary); }
+    .activity-row.kind-switch .act-msg { color: var(--status-active); }
+    .activity-row.kind-rotate .act-msg { color: var(--accent); }
+    .activity-row.kind-info .act-msg { color: var(--text-secondary); }
+
+    .chip-status[data-status-class] { font-family: var(--font-mono); }
+
+    /* ---- Dialog ---- */
+    .dialog {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-primary);
+      padding: 0;
+      min-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .dialog::backdrop { background: rgba(0,0,0,0.55); }
+    .dialog-form { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .dialog-form h3 {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+    .dialog-form .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dialog-form .field-row > label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .dialog-form input, .dialog-form textarea {
+      padding: 6px 9px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+    .dialog-form input:focus, .dialog-form textarea:focus { outline: none; border-color: var(--accent); }
+    .dialog-form textarea { resize: vertical; }
+    .dialog-error { color: var(--status-error); font-size: 12px; min-height: 16px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      z-index: 100;
+      max-width: 70vw;
+      text-align: center;
+    }
+
+    /* ---- Scrollbars (webkit) ---- */
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; border: 2px solid var(--bg-primary); }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+    .panel-activity ::-webkit-scrollbar-thumb { border-color: var(--bg-secondary); }
+
+    /* fade-in for poll flash */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <span class="brand">
+      <span class="brand-logo-slot" aria-hidden="true"></span>
+      <span class="brand-name">VyceAI</span>
+    </span>
+    <div class="status-pill" id="statusPill"></div>
+    <div class="header-actions">
+      <button id="runPauseBtn" class="btn btn-icon" type="button" title="Run / Pause"></button>
+      <button id="refreshBtn" class="btn btn-icon" type="button" title="Refresh now"></button>
+      <button id="addKeyBtn" class="btn btn-small" type="button" title="Add API key"></button>
+    </div>
+    <div class="backend-banner" id="backendBanner" hidden>backend offline · retrying…</div>
+  </header>
+  <main class="app-body">
+    <section class="panel panel-keys">
+      <div class="panel-head">
+        <h2>API Keys</h2>
+      </div>
+      <ul class="key-list" id="keyList"></ul>
+    </section>
+
+    <section class="panel panel-detail">
+      <div class="panel-head">
+        <h2>Detail</h2>
+      </div>
+      <div class="empty-state" id="detailEmpty">Select a key or add one</div>
+      <form class="detail-form" id="detailForm" hidden></form>
+    </section>
+
+    <section class="panel panel-activity">
+      <div class="panel-head">
+        <h2>Activity</h2>
+        <label class="select-wrap">
+          <span>limit</span>
+          <select id="logsLimit">
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+          </select>
+        </label>
+      </div>
+      <ul class="activity-list" id="activityList"></ul>
+    </section>
+  </main>
+
+  <dialog id="addKeyDialog" class="dialog">
+    <form id="addKeyForm" class="dialog-form">
+      <h3>Add API key</h3>
+      <div class="field-row">
+        <label for="addKeyId">id</label>
+        <input id="addKeyId" name="id" type="text" autocomplete="off" required placeholder="e.g. primary-1"/>
+      </div>
+      <div class="field-row">
+        <label for="addKeyApiKey">apiKey</label>
+        <input id="addKeyApiKey" name="apiKey" type="text" autocomplete="off" required placeholder="sk-…"/>
+      </div>
+      <div class="field-row">
+        <label for="addKeyPriority">priority (optional)</label>
+        <input id="addKeyPriority" name="priority" type="number" autocomplete="off" placeholder="lower = picked first"/>
+      </div>
+      <div class="field-row">
+        <label for="addKeyNotes">notes (optional)</label>
+        <textarea id="addKeyNotes" name="notes" rows="2" placeholder="free text…"></textarea>
+      </div>
+      <p class="dialog-error" id="addKeyError"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" value="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" value="submit">Add key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
